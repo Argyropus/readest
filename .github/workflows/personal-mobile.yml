@@ -33,7 +33,8 @@ jobs:
             target: aarch64-linux-android
             mobile: android
           - platform: iOS IPA (arm64, unsigned for SideStore)
-            os: macos-15
+            # The Swift bridge uses Foundation Models APIs from the iOS 27 SDK.
+            os: xcode-27
             target: aarch64-apple-ios
             mobile: ios
     runs-on: ${{ matrix.os }}
@@ -78,11 +79,14 @@ jobs:
           sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
           echo "NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
 
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        if: matrix.mobile == 'ios'
+        with:
+          python-version: '3.13'
+
       - name: Set up iOS tools
         if: matrix.mobile == 'ios'
         run: |
-          # Readest's Swift sources use APIs from the iOS 26 SDK.
-          sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
           command -v xcodegen || brew install xcodegen
