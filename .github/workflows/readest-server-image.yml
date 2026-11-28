@@ -1,0 +1,32 @@
+name: Build Readest server image
+on:
+  push:
+    branches: [deploy/readest-server-67ca2d6]
+    paths: [.github/workflows/readest-server-image.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 67ca2d6371cd69e96d6f15428685d215fb7617de
+          submodules: recursive
+          persist-credentials: false
+      - name: Build and save the Linux image
+        shell: bash
+        run: |
+          docker build --target production-stage --build-arg NEXT_PUBLIC_APP_PLATFORM=web -t readest-personal:67ca2d6 .
+          mkdir server-image
+          docker save readest-personal:67ca2d6 | gzip -1 > server-image/readest-server-67ca2d6.tar.gz
+          cd server-image
+          sha256sum readest-server-67ca2d6.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Readest-server-67ca2d6
+          path: server-image/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
