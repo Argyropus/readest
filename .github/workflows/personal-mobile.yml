@@ -81,7 +81,10 @@ jobs:
       - name: Set up iOS tools
         if: matrix.mobile == 'ios'
         run: |
+          # Readest's Swift sources use APIs from the iOS 26 SDK.
+          sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
           xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
           command -v xcodegen || brew install xcodegen
           command -v pod || brew install cocoapods
           python3 -m venv "$RUNNER_TEMP/sidestore-tools"
