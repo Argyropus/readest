@@ -146,7 +146,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         {shouldInjectRuntimeConfig ? (
-          <Script src='/runtime-config.js' strategy='beforeInteractive' />
+          <>
+            <meta name='theme-color' content='#ffffff' />
+            <Script src='/runtime-config.js' strategy='beforeInteractive' />
+          </>
         ) : null}
         {shouldInjectServerConfig ? (
           <script dangerouslySetInnerHTML={{ __html: getServerConfigBootstrapScript() }} />
